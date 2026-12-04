@@ -4,7 +4,10 @@ A playground for a depth effect made from one variable font. Each letter is a st
 Roboto Flex layers, heaviest at the bottom and lightest at the top, so the letters
 look as if they rise out of the page.
 
-Open `index.html` in a browser. It is a single file and only loads the font from
+Live at https://jugglingjon.github.io/relief-type/ — every push to `main` deploys it
+through `.github/workflows/pages.yml`.
+
+Or open `index.html` in a browser. It is a single file and only loads the font from
 Google Fonts.
 
 ## How it works
