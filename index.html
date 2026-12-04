@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relief Type</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght,GRAD@8..144,25..151,100..1000,-200..150&display=swap">
+<style>
+/* VOICE everyday toy: a type experiment you play with
+   IDEA a blind-embossed relief plate: letters pushed up out of one sheet of paper
+   PICTURE the live word itself, huge, rising from the page as the controls move
+   COLOUR the chosen paper fills the whole page; UI ink and panels are mixed from it
+   TYPE Roboto Flex throughout (the subject is its own lettering)
+   LAYOUT title row, stage band full width, transport bar, four control panels; phone: stage sticky on top */
+:root{color-scheme:light dark;--bg:#ee5a3c;--ink:#2a0f08;--panel:#f6b3a3;--line:#0003}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Roboto Flex',system-ui,sans-serif;overflow-x:clip;transition:background .3s}
+.band{padding-inline:max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 32px;padding-top:24px}
+h1{font-size:clamp(32px,4vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:760;font-stretch:112%;margin:0}
+header p{margin:0;max-width:62ch;font-size:15px}
+.top{background:var(--bg)}
+#stage{position:relative;display:grid;place-items:center;min-height:clamp(260px,50svh,560px);padding:32px 0;overflow:hidden}
+.bar{display:flex;align-items:center;gap:12px;padding-bottom:16px}
+.bar input[type=range]{flex:1}
+button,.seg button{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#play{background:var(--ink);color:var(--bg);font-weight:650;border:0;min-width:96px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;white-space:nowrap}
+.chk input{width:20px;height:20px;accent-color:var(--ink);margin:0}
+main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-bottom:16px}
+fieldset{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px 14px;margin:0;display:flex;flex-direction:column;gap:6px}
+legend{float:left;width:100%;font-weight:700;font-size:17px;padding:0 0 4px}
+.row label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+output{font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.85}
+.row.off{opacity:.4}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:var(--ink);border:3px solid var(--panel)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--panel)}
+input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;width:100%}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.seg button{min-height:36px;padding:0 12px;font-size:14px;background:transparent}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.sub{font-size:14px;margin-top:6px}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sw label{display:flex;flex-direction:column;gap:2px;font-size:13px}
+input[type=color]{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:0 12px 0 6px;font-size:14px;display:flex;align-items:center;gap:6px;background:transparent}
+.chips button[aria-pressed=true]{border:2px solid var(--ink)}
+.chips i{width:24px;height:24px;border-radius:50%;border:1px solid var(--line)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-block:24px 40px;border-top:1px solid var(--line)}
+.how h2{font-size:18px;margin:0 0 4px}
+.how p{margin:0;font-size:15px}
+pre,code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0 0}
+#out{width:100%;height:140px;margin-top:8px;font:12px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+#out[hidden]{display:none}
+@media(max-width:1100px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+  .top{position:sticky;top:0;z-index:5;box-shadow:0 1px 0 var(--line)}
+  #stage{min-height:34svh;padding:16px 0}
+  .bar{padding-bottom:10px}
+  main{grid-template-columns:minmax(0,1fr)}
+  .how{grid-template-columns:minmax(0,1fr);gap:16px}
+}
+</style>
+<style id="fx-css">
+/* ---- the effect ---- */
+@property --h{syntax:'<number>';inherits:true;initial-value:1}
+@keyframes rise{from{--h:0}to{--h:1}}
+.fx{position:relative;isolation:isolate;margin:0;text-align:center;line-height:1.12;font-family:'Roboto Flex',sans-serif;font-weight:var(--sw);font-stretch:var(--wd)}
+.fx .w{display:inline-block;white-space:nowrap}
+.fx .u{position:relative;display:inline-block;margin-inline:calc(var(--track) * .5em)}
+.fx .r{visibility:hidden;white-space:pre}
+.fx .l{position:absolute;left:50%;top:0;white-space:pre;
+  font-weight:calc(var(--top) + (var(--base) - var(--top)) * var(--f) * var(--h));
+  translate:calc(-50% + (var(--lx) + var(--cx) * var(--zoom)) * var(--t) * var(--h) * 1em) calc((var(--ly) + var(--cy) * var(--zoom)) * var(--t) * var(--h) * 1em);
+  scale:calc(1 + var(--zoom) * var(--t) * var(--h));
+  text-shadow:calc(var(--Lx) * var(--es) * var(--g) * var(--h) * 1em) calc(var(--Ly) * var(--es) * var(--g) * var(--h) * 1em) 0 rgb(255 255 255 / var(--edge)),
+    calc(var(--Lx) * var(--es) * var(--g) * var(--h) * -1em) calc(var(--Ly) * var(--es) * var(--g) * var(--h) * -1em) 0 rgb(0 0 0 / calc(var(--edge) * .8))}
+.fx .l.b{text-shadow:calc(var(--Lx) * var(--h) * -.05em) calc(var(--Ly) * var(--h) * -.05em) calc(var(--h) * .12em) rgb(0 0 0 / var(--cast)),
+    0 0 calc(var(--h) * .02em) rgb(0 0 0 / calc(var(--cast) * .7))}
+.fx.grade .l{font-weight:var(--top);font-variation-settings:"GRAD" calc(-200 + 350 * var(--f) * var(--h))}
+.fx.run .l{animation:rise var(--dur) var(--ease) var(--d) both;animation-iteration-count:var(--it);animation-direction:var(--dir)}
+/* Snap animated axis values to steps of 5. Every distinct weight is a separate font
+   instance the browser must build and rasterise; unsnapped, each layer asks for a new
+   one every frame, which thrashes the glyph cache and can make text blink. */
+@supports (width: round(1px, 1px)){
+  .fx .l{font-weight:round(var(--top) + (var(--base) - var(--top)) * var(--f) * var(--h), 5)}
+  .fx.grade .l{font-weight:var(--top);font-variation-settings:"GRAD" round(-200 + 350 * var(--f) * var(--h), 5)}
+}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Relief type</h1>
+  <p>Roboto Flex stacked from its heaviest weight at the page to its lightest at the summit. Each letter sits in a fixed slot, so nothing drifts as the weight grows.</p>
+</header>
+<div class="top band">
+  <div id="stage"><div id="fx" class="fx" role="img"></div></div>
+  <div class="bar">
+    <button id="play" type="button">Play</button>
+    <input id="scrub" type="range" min="0" max="1000" value="1000" aria-label="Scrub the rise">
+    <label class="chk"><input id="loop" type="checkbox" data-k="loop"> Loop</label>
+  </div>
+</div>
+<main class="band">
+  <fieldset id="g-type"><legend>Type</legend>
+    <div class="row"><label for="text">Text</label><input id="text" type="text" data-k="text" maxlength="40" autocomplete="off" spellcheck="false"></div>
+  </fieldset>
+  <fieldset id="g-relief"><legend>Relief</legend>
+    <div class="seg" data-k="profile" aria-label="Profile"><button data-v="chamfer">Chamfer</button><button data-v="dome">Dome</button><button data-v="cove">Cove</button></div>
+    <div class="seg" data-k="drive" aria-label="Axis"><button data-v="wght">Weight axis</button><button data-v="grade">Grade axis</button></div>
+  </fieldset>
+  <fieldset id="g-light"><legend>Light and view</legend></fieldset>
+  <fieldset id="g-motion"><legend>Motion</legend>
+    <div class="seg" id="styles" aria-label="Motion presets"><button data-s="rise">Rise</button><button data-s="underlay">Underlay</button><button data-s="wave">Wave</button><button data-s="breathe">Breathe</button></div>
+    <div class="seg" data-k="ease" aria-label="Easing"><button data-v="out">Ease out</button><button data-v="spring">Spring</button><button data-v="inout">In-out</button><button data-v="linear">Linear</button></div>
+  </fieldset>
+  <fieldset id="g-colour" style="grid-column:1/-1"><legend>Paper and ink</legend>
+    <div class="chips" id="presets"></div>
+    <div class="sw">
+      <label>Page<input type="color" id="paper" data-c="paper"></label>
+      <label>Base<input type="color" id="c1" data-c="c1"></label>
+      <label>Middle<input type="color" id="c2" data-c="c2"></label>
+      <label>Summit<input type="color" id="c3" data-c="c3"></label>
+    </div>
+    <div><button id="copy" type="button">Copy HTML + CSS of this look</button> <span id="copied" class="sub" aria-live="polite"></span></div>
+    <textarea id="out" hidden readonly aria-label="Snippet"></textarea>
+  </fieldset>
+</main>
+<section class="how band">
+  <div><h2>One letter, many weights</h2><p>Every glyph is drawn once per layer. The bottom layer is the heaviest weight and the darkest ink; each layer above is a little lighter and thinner, so the visible rims read as a slope.</p></div>
+  <div><h2>Slots stop the drift</h2><p>Heavier weights are wider, so a whole word would creep outward. Instead an invisible copy at the slot weight holds the space, and every layer is centred on it. Turn the lock off to see the drift.</p><pre>.l{position:absolute;left:50%;translate:-50%}</pre></div>
+  <div><h2>One number animates</h2><p>A registered <code>--h</code> property goes from 0 to 1. Weight, offset, scale and shadows are all <code>calc()</code> of it, so the rise is a plain CSS keyframe with a per-layer delay.</p><pre>font-weight:calc(var(--top) + (var(--base) - var(--top)) * var(--f) * var(--h))</pre></div>
+</section>
+<script>
+{
+const $ = s => document.querySelector(s);
+const fx = $('#fx'), stage = $('#stage'), scrub = $('#scrub');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const EASE = {
+  out: x => 1 - (1 - x) ** 3,
+  spring: x => x >= 1 ? 1 : 1 - Math.exp(-6 * x) * Math.cos(11 * x),
+  inout: x => x < .5 ? 4 * x ** 3 : 1 - ((-2 * x + 2) ** 3) / 2,
+  linear: x => x
+};
+const cssEase = k => k === 'linear' ? 'linear' : 'linear(' + Array.from({length: 41}, (_, i) => EASE[k](i / 40).toFixed(4)).join(',') + ')';
+const PROFILE = {chamfer: t => 1 - t, dome: t => Math.sqrt(1 - t * t), cove: t => (1 - t) ** 2};
+const PRESETS = [
+  {name: 'Tomato', paper: '#ee5a3c', c1: '#9c2b16', c2: '#ee5a3c', c3: '#ffe1d6'},
+  {name: 'Blind emboss', paper: '#efede8', c1: '#bdb8ae', c2: '#e6e3dc', c3: '#ffffff'},
+  {name: 'Contour', paper: '#cfe2bf', c1: '#86b86c', c2: '#e3bd70', c3: '#fbfaf4', layers: 9, edge: .12},
+  {name: 'Graphite', paper: '#1d1f1c', c1: '#0d0e0c', c2: '#3a3f37', c3: '#eef3ea', dark: true},
+  {name: 'Cobalt', paper: '#2f5be6', c1: '#14277a', c2: '#2f5be6', c3: '#e3ebff', dark: true}
+];
+const MOTION = {
+  rise: {stL: 0, stC: .06, ease: 'out', dur: 1.6, loop: false},
+  underlay: {stL: .05, stC: 0, ease: 'out', dur: .4, loop: false},
+  wave: {stL: 0, stC: .14, ease: 'spring', dur: 1.3, loop: false},
+  breathe: {stL: .02, stC: .1, ease: 'inout', dur: 2.2, loop: true}
+};
+// [key, label, min, max, step, format, panel]
+const RANGES = [
+  ['size', 'Max size', 60, 360, 1, v => v + 'px', 'type'],
+  ['wd', 'Width (wdth)', 25, 151, 1, v => v + '%', 'type'],
+  ['sw', 'Slot weight', 100, 1000, 10, v => v, 'type'],
+  ['track', 'Tracking', -.1, .4, .005, v => v.toFixed(3) + 'em', 'type'],
+  ['top', 'Summit weight', 100, 1000, 10, v => v, 'relief'],
+  ['base', 'Base weight', 100, 1000, 10, v => v, 'relief'],
+  ['layers', 'Layers', 2, 60, 1, v => v, 'relief'],
+  ['angle', 'Light from', 0, 359, 1, v => v + '°', 'light'],
+  ['edge', 'Rim light', 0, .8, .01, v => Math.round(v * 100) + '%', 'light'],
+  ['cast', 'Cast shadow', 0, .8, .01, v => Math.round(v * 100) + '%', 'light'],
+  ['lx', 'Lean across', -.15, .15, .005, v => v.toFixed(3) + 'em', 'light'],
+  ['ly', 'Lean up/down', -.15, .15, .005, v => v.toFixed(3) + 'em', 'light'],
+  ['zoom', 'Perspective', 0, .15, .005, v => v.toFixed(3), 'light'],
+  ['dur', 'Duration', .2, 4, .05, v => v.toFixed(2) + 's', 'motion'],
+  ['stL', 'Layer stagger', -.1, .1, .005, v => (v > 0 ? 'top first ' : v < 0 ? 'base first ' : '') + Math.abs(v).toFixed(3) + 's', 'motion'],
+  ['stC', 'Letter stagger', 0, .3, .005, v => v.toFixed(3) + 's', 'motion']
+];
+const BUILD = new Set(['text', 'layers', 'profile', 'lock', 'stL', 'stC', 'dur', 'ease', 'loop']);
+
+const S = {text: 'Relief', size: 240, wd: 100, sw: 800, track: .04, lock: true, top: 100, base: 880, layers: 28,
+  profile: 'dome', drive: 'wght', angle: 315, edge: .14, cast: .35, lx: -.015, ly: -.05, zoom: .04,
+  dur: 1.6, stL: 0, stC: .06, ease: 'out', loop: false};
+let mode = 'play', t0 = 0, raf = 0, pres = 0;
+
+// ---- controls ----
+const pane = {type: $('#g-type'), relief: $('#g-relief'), light: $('#g-light'), motion: $('#g-motion')};
+for (const [k, label, min, max, step, fmt, p] of RANGES) {
+  const row = document.createElement('div');
+  row.className = 'row'; row.id = 'row-' + k;
+  row.innerHTML = `<label for="${k}">${label}<output id="o-${k}"></output></label><input type="range" id="${k}" data-k="${k}" min="${min}" max="${max}" step="${step}">`;
+  pane[p].insertBefore(row, p === 'relief' ? pane.relief.querySelector('.seg') : null);
+}
+pane.type.insertAdjacentHTML('beforeend', '<label class="chk"><input type="checkbox" id="lock" data-k="lock"> Lock each letter in its slot</label>');
+const fmts = Object.fromEntries(RANGES.map(r => [r[0], r[5]]));
+
+function sync() {
+  for (const el of document.querySelectorAll('[data-k]')) {
+    const k = el.dataset.k;
+    if (el.classList.contains('seg')) el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S[k]));
+    else if (el.type === 'checkbox') el.checked = S[k];
+    else if (document.activeElement !== el) el.value = S[k];
+    const o = $('#o-' + k); if (o) o.textContent = fmts[k](S[k]);
+  }
+  $('#row-base').classList.toggle('off', S.drive === 'grade');
+  const P = PRESETS[pres];
+  for (const el of document.querySelectorAll('[data-c]')) el.value = S[el.dataset.c] || P[el.dataset.c];
+}
+
+function set(k, v) {
+  S[k] = v;
+  if (BUILD.has(k)) build(); else { vars(); sync(); }
+}
+
+document.addEventListener('input', e => {
+  const el = e.target, k = el.dataset.k;
+  if (el.dataset.c) { S[el.dataset.c] = el.value; theme(); return; }
+  if (!k || el === scrub) return;
+  set(k, el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value);
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const seg = b.parentElement;
+  if (seg.dataset.k) { set(seg.dataset.k, b.dataset.v); if (seg.dataset.k === 'ease') play(); }
+  else if (b.dataset.s) { Object.assign(S, MOTION[b.dataset.s]); build(true); }
+  else if (b.dataset.p) { pres = +b.dataset.p; const P = PRESETS[pres];
+    ['paper', 'c1', 'c2', 'c3'].forEach(c => S[c] = P[c]);
+    if (P.layers) S.layers = P.layers; if (P.edge != null) S.edge = P.edge; theme(); build(true); }
+});
+// motion sliders preview on release, not on every step of a drag
+document.addEventListener('change', e => { if (['dur', 'stL', 'stC', 'loop'].includes(e.target.dataset.k)) play(); });
+
+// ---- colours: the paper drives the whole page ----
+$('#presets').innerHTML = PRESETS.map((p, i) => `<button type="button" data-p="${i}"><i style="background:linear-gradient(135deg,${p.c3},${p.c2} 55%,${p.c1})"></i>${p.name}</button>`).join('');
+function theme() {
+  const P = PRESETS[pres], r = document.documentElement.style;
+  r.setProperty('--bg', S.paper);
+  r.setProperty('--ink', P.dark ? `color-mix(in oklab, ${S.paper} 8%, white)` : `color-mix(in oklab, ${S.paper} 18%, black)`);
+  r.setProperty('--panel', P.dark ? `color-mix(in oklab, ${S.paper} 88%, white)` : `color-mix(in oklab, ${S.paper} 45%, white)`);
+  r.setProperty('--line', P.dark ? '#ffffff2a' : '#00000026');
+  r.colorScheme = P.dark ? 'dark' : 'light';
+  ['c1', 'c2', 'c3'].forEach(c => fx.style.setProperty('--' + c, S[c]));
+  document.querySelectorAll('#presets button').forEach((b, i) => b.setAttribute('aria-pressed', i === pres));
+  sync();
+}
+
+// ---- the effect ----
+const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const split = w => window.Intl?.Segmenter ? [...new Intl.Segmenter().segment(w)].map(x => x.segment) : [...w];
+const mix = t => t < .5 ? `color-mix(in oklab, var(--c2) ${(t * 200).toFixed(1)}%, var(--c1))` : `color-mix(in oklab, var(--c3) ${((t - .5) * 200).toFixed(1)}%, var(--c2))`;
+
+function build(restart) {
+  const N = S.layers, prof = PROFILE[S.profile], words = S.text.trim().split(/\s+/).filter(Boolean);
+  let n = 0;
+  fx.innerHTML = words.map(w => '<span class="w">' + (S.lock ? split(w) : [w]).map(u => {
+    const e = esc(u), idx = n++;
+    let s = `<span class="u"><span class="r">${e}</span>`;
+    for (let i = 0; i < N; i++) {
+      const t = i / (N - 1), f = prof(t), es = i ? prof((i - 1) / (N - 1)) - f : 0;
+      const d = Math.abs(S.stL) * (S.stL >= 0 ? N - 1 - i : i) + S.stC * idx;
+      s += `<span class="l${i ? '' : ' b'}" style="--t:${t.toFixed(3)};--f:${f.toFixed(3)};--es:${es.toFixed(4)};--d:${d.toFixed(3)}s;z-index:${i + 1};color:${mix(t)}">${e}</span>`;
+    }
+    return s + '</span>';
+  }).join('') + '</span>').join(' ');
+  fx.setAttribute('aria-label', S.text);
+  fx.dataset.units = n;
+  vars(); sync();
+  restart || (mode === 'play' && S.loop) ? play() : seek(scrub.value / 1000);
+}
+
+function vars() {
+  const a = S.angle * Math.PI / 180, st = fx.style;
+  const v = {'--top': S.top, '--base': S.base, '--sw': S.sw, '--wd': S.wd + '%', '--track': S.track,
+    '--lx': S.lx, '--ly': S.ly, '--zoom': S.zoom, '--edge': S.edge, '--cast': S.cast,
+    '--Lx': Math.sin(a).toFixed(3), '--Ly': (-Math.cos(a)).toFixed(3),
+    '--g': S.drive === 'grade' ? .03 : .09 * Math.abs(S.base - S.top) / 900 + .004,
+    '--dur': S.dur + 's', '--ease': cssEase(S.ease), '--it': S.loop ? 'infinite' : 1, '--dir': S.loop ? 'alternate' : 'normal'};
+  for (const k in v) st.setProperty(k, v[k]);
+  fx.classList.toggle('grade', S.drive === 'grade');
+  fit();
+}
+
+// size to the widest word, then record each slot's offset from the centre (for perspective)
+function fit() {
+  fx.style.fontSize = '100px';
+  const widest = Math.max(1, ...[...fx.querySelectorAll('.w')].map(w => w.offsetWidth)) / 100;
+  const fs = Math.max(20, Math.min(S.size, stage.clientWidth * .9 / widest));
+  fx.style.fontSize = fs + 'px';
+  const F = fx.getBoundingClientRect(), x0 = F.left + F.width / 2, y0 = F.top + F.height / 2;
+  for (const u of fx.querySelectorAll('.u')) {
+    const r = u.getBoundingClientRect();
+    u.style.setProperty('--cx', ((r.left + r.width / 2 - x0) / fs).toFixed(3));
+    u.style.setProperty('--cy', ((r.top + r.height / 2 - y0) / fs).toFixed(3));
+  }
+}
+
+const total = () => S.dur + Math.abs(S.stL) * (S.layers - 1) + S.stC * Math.max(0, fx.dataset.units - 1);
+
+function play() {
+  mode = 'play';
+  cancelAnimationFrame(raf);
+  fx.classList.remove('run');
+  fx.querySelectorAll('.l').forEach(l => l.style.removeProperty('--h'));
+  void fx.offsetWidth;
+  fx.classList.add('run');
+  t0 = performance.now();
+  $('#play').textContent = 'Replay';
+  const tick = () => {
+    const p = (performance.now() - t0) / 1000 / total();
+    if (!S.loop) scrub.value = Math.min(1, p) * 1000;
+    if (p < 1 && !S.loop) raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+// scrubbing computes each layer's --h in JS with the same easing and delays the CSS uses
+function seek(p) {
+  mode = 'seek';
+  cancelAnimationFrame(raf);
+  fx.classList.remove('run');
+  const T = p * total(), ease = EASE[S.ease];
+  for (const l of fx.querySelectorAll('.l')) {
+    const x = Math.min(1, Math.max(0, (T - parseFloat(l.style.getPropertyValue('--d'))) / S.dur));
+    l.style.setProperty('--h', ease(x).toFixed(4));
+  }
+  $('#play').textContent = 'Play';
+}
+
+scrub.addEventListener('input', () => seek(scrub.value / 1000));
+$('#play').addEventListener('click', play);
+
+$('#copy').addEventListener('click', async () => {
+  const c = fx.cloneNode(true);
+  c.classList.remove('run'); c.removeAttribute('id');
+  c.querySelectorAll('.l').forEach(l => l.style.removeProperty('--h'));
+  const start = `<script>document.fonts.load('100 1em "Roboto Flex"').then(() => document.querySelectorAll('.fx').forEach(f => f.classList.add('run')))<\/script>`;
+  const html = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght,GRAD@8..144,25..151,100..1000,-200..150&display=swap">\n<style>\nbody{background:${S.paper}}\n.fx:not(.run){opacity:0}\n${$('#fx-css').textContent.trim()}\n</style>\n${c.outerHTML}\n${start}`;
+  const out = $('#out');
+  out.value = html;
+  try { await navigator.clipboard.writeText(html); $('#copied').textContent = 'Copied.'; out.hidden = true; }
+  catch { out.hidden = false; out.select(); $('#copied').textContent = 'Copy it from the box below.'; }
+});
+
+const ro = new ResizeObserver(() => fit());
+ro.observe(stage);
+document.fonts?.ready.then(() => fit());
+document.fonts?.addEventListener?.('loadingdone', () => fit());
+
+// start: paper by viewer theme, then the rise plays once (or sits finished for reduced motion)
+const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+pres = dark ? 3 : 0;
+['paper', 'c1', 'c2', 'c3'].forEach(c => S[c] = PRESETS[pres][c]);
+theme();
+if (reduce) { mode = 'seek'; scrub.value = 1000; }
+// wait for Roboto Flex before the first rise, or it starts in the fallback font and jumps when the font swaps in
+const fontReady = document.fonts ? document.fonts.load('100 100px "Roboto Flex"', S.text) : Promise.resolve();
+Promise.race([fontReady, new Promise(r => setTimeout(r, 3000))]).catch(() => {}).then(() => build(!reduce));
+}
+</script>
+</body>
+</html>
