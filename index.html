@@ -33,6 +33,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 #play{background:var(--ink);color:var(--bg);font-weight:650;border:0;min-width:96px}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;white-space:nowrap}
 .chk input{width:20px;height:20px;accent-color:var(--ink);margin:0}
+.lab{font-size:14px}
+.note{margin:0 0 4px;font-size:13px;line-height:1.4;opacity:.85;min-height:2.8em}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+#fonts[aria-busy=true]{cursor:progress}
 main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-bottom:16px}
 fieldset{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px 14px;margin:0;display:flex;flex-direction:column;gap:6px}
 legend{float:left;width:100%;font-weight:700;font-size:17px;padding:0 0 4px}
@@ -94,6 +98,9 @@ pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-
 </div>
 <main class="band">
   <fieldset id="g-type"><legend>Type</legend>
+    <span class="lab" id="font-label">Font</span>
+    <div class="seg" id="fonts" role="group" aria-labelledby="font-label"></div>
+    <p class="note" id="fontnote" aria-live="polite"></p>
     <div class="row"><label for="text">Text</label><input id="text" type="text" data-k="text" maxlength="40" autocomplete="off" spellcheck="false"></div>
   </fieldset>
   <fieldset id="g-relief"><legend>Relief</legend>
@@ -170,10 +177,25 @@ const RANGES = [
   ['letterStagger', 'Letter stagger', 0, .3, .005, v => v.toFixed(3) + 's', 'motion']
 ];
 const FIT = ['text', 'size', 'width', 'slotWeight', 'tracking', 'split'];
+// w: summit, base and slot weight to start from. Static fonts have no wght range.
+const FONTS = [
+  {name: 'Roboto Flex', css: 'Roboto+Flex:opsz,wdth,wght,GRAD@8..144,25..151,100..1000,-200..150', wght: [100, 1000], w: [100, 880, 800], grad: true, wdth: true,
+    note: 'Weight 100–1000, plus grade and width axes: the widest range here.'},
+  {name: 'Inter', css: 'Inter:opsz,wght@14..32,100..900', wght: [100, 900], w: [100, 880, 760],
+    note: 'Weight 100–900. No grade or width axis.'},
+  {name: 'Fraunces', css: 'Fraunces:opsz,wght@9..144,100..900', wght: [100, 900], w: [100, 900, 760],
+    note: 'Weight 100–900. A high-contrast serif: thick strokes grow much more than thin ones.'},
+  {name: 'Recursive', css: 'Recursive:wght@300..1000', wght: [300, 1000], w: [300, 1000, 850],
+    note: 'Weight 300–1000, so the summit can’t get thinner than 300.'},
+  {name: 'Bebas Neue', css: 'Bebas+Neue', w: [400, 700, 400],
+    note: 'Static, one weight only. Layers from 600 up get the browser’s faux bold, so the relief is one step plus lean and shading.'},
+  {name: 'Lobster', css: 'Lobster', w: [400, 700, 400],
+    note: 'Static script, one weight only. Same single faux-bold step as Bebas Neue.'}
+];
 
 // page-only settings (size, paper) plus every library option
-const S = {...defaults, text: 'Relief', width: 100, size: 240, paper: ''};
-const options = ({size, paper, ...o}) => o;
+const S = {...defaults, text: 'Relief', width: 100, size: 240, paper: '', font: 0};
+const options = ({size, paper, font, ...o}) => o;
 let pres = 0, raf = 0;
 
 // ---- controls ----
@@ -195,6 +217,13 @@ function sync() {
     else if (document.activeElement !== el) el.value = S[k];
     const o = $('#o-' + k); if (o) o.textContent = fmts[k](S[k]);
   }
+  const F = FONTS[S.font];
+  document.querySelectorAll('#fonts button').forEach((b, i) => b.setAttribute('aria-pressed', i === S.font));
+  const grad = $('#g-relief [data-v=GRAD]');
+  grad.disabled = !F.grad;
+  grad.title = F.grad ? '' : F.name + ' has no grade axis';
+  $('#width').disabled = !F.wdth;
+  $('#row-width').classList.toggle('off', !F.wdth);
   $('#row-baseWeight').classList.toggle('off', S.axis === 'GRAD');
   $('#paper').value = S.paper;
   S.colors.forEach((c, i) => $('#c' + (i + 1)).value = c);
@@ -203,7 +232,7 @@ function sync() {
 // every change goes through here: the page keeps S, the library gets the option
 function set(patch, replay) {
   Object.assign(S, patch);
-  const {size, paper, ...o} = patch;
+  const {size, paper, font, ...o} = patch;
   if (Object.keys(o).length) r.set(o);
   if (Object.keys(patch).some(k => FIT.includes(k))) fit();
   sync();
@@ -224,6 +253,7 @@ document.addEventListener('click', e => {
   if (seg.dataset.k) set({[seg.dataset.k]: b.dataset.v}, seg.dataset.k === 'easing');
   else if (b.dataset.s) set(MOTION[b.dataset.s], true);
   else if (b.dataset.p) { usePreset(+b.dataset.p); play(); }
+  else if (b.dataset.font) useFont(+b.dataset.font);
 });
 // motion sliders preview on release, not on every step of a drag
 document.addEventListener('change', e => { if (['duration', 'layerStagger', 'letterStagger', 'loop'].includes(e.target.dataset.k)) play(); });
@@ -272,8 +302,9 @@ $('#copy').addEventListener('click', async () => {
   const o = options(S);
   const diff = Object.fromEntries(Object.entries(o).filter(([k, v]) => k !== 'text' && JSON.stringify(v) !== JSON.stringify(defaults[k])));
   const esc = t => t.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-  const code = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght,GRAD@8..144,25..151,100..1000,-200..150&display=swap">
-<style>body{background:${S.paper}} .relief{font:${Math.round(S.size)}px/1.12 'Roboto Flex',sans-serif;text-align:center}</style>
+  const F = FONTS[S.font];
+  const code = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${F.css}&display=swap">
+<style>body{background:${S.paper}} .relief{font:${Math.round(S.size)}px/1.12 '${F.name}',sans-serif;text-align:center}</style>
 
 <h1 class="relief">${esc(S.text)}</h1>
 
@@ -287,6 +318,45 @@ $('#copy').addEventListener('click', async () => {
   catch { out.hidden = false; out.select(); $('#copied').textContent = 'Copy it from the box below.'; }
 });
 
+// ---- fonts: load on demand, then fit the weight sliders to the font's real range ----
+$('#fonts').innerHTML = FONTS.map((f, i) => `<button type="button" data-font="${i}">${f.name}</button>`).join('');
+const loaded = new Set(['Roboto Flex']);
+function loadFont(f) {
+  if (loaded.has(f.name)) return Promise.resolve();
+  return new Promise((ok, fail) => {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = `https://fonts.googleapis.com/css2?family=${f.css}&display=swap`;
+    l.onload = ok;
+    l.onerror = fail;
+    document.head.append(l);
+  })
+    // every weight the layers use, so nothing swaps in mid-rise
+    .then(() => Promise.all(f.w.map(w => document.fonts.load(`${w} 100px "${f.name}"`, S.text || 'a'))))
+    .then(() => loaded.add(f.name));
+}
+function weightRange(f) {
+  const [min, max] = f.wght || [100, 1000];
+  for (const k of ['summitWeight', 'baseWeight', 'slotWeight']) Object.assign($('#' + k), {min, max});
+}
+let fontReq = 0;
+async function useFont(i) {
+  const f = FONTS[i], req = ++fontReq;
+  $('#fonts').setAttribute('aria-busy', 'true');
+  $('#fontnote').textContent = `Loading ${f.name}…`;
+  let failed = false;
+  try { await Promise.race([loadFont(f), new Promise((_, no) => setTimeout(no, 8000))]); } catch { failed = true; }
+  if (req !== fontReq) return; // a later click won
+  $('#fonts').removeAttribute('aria-busy');
+  if (failed) { $('#fontnote').textContent = `${f.name} didn’t load. Check your connection and try again.`; return; }
+  S.font = i;
+  fx.style.fontFamily = `'${f.name}', sans-serif`;
+  weightRange(f);
+  const [summitWeight, baseWeight, slotWeight] = f.w;
+  set({summitWeight, baseWeight, slotWeight, ...(!f.grad && {axis: 'wght'}), ...(!f.wdth && {width: 100})}, true);
+  $('#fontnote').textContent = f.note;
+}
+
 // ---- start: paper by viewer theme; the library waits for the font, then rises (or sits risen for reduced motion) ----
 const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
 pres = dark ? 3 : 0;
@@ -294,6 +364,8 @@ S.paper = PRESETS[pres].paper;
 S.colors = PRESETS[pres].colors;
 theme();
 const r = relief(fx, options(S));
+weightRange(FONTS[0]);
+$('#fontnote').textContent = FONTS[0].note;
 sync();
 fit();
 r.ready.then(() => { fit(); track(); });
