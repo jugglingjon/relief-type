@@ -48,6 +48,11 @@ export interface ReliefOptions {
   autoplay: boolean;
   /** Skip the autoplay rise when the viewer prefers reduced motion. */
   respectReducedMotion: boolean;
+  /**
+   * em of outline added at the base, tapering to 0 at the summit. Gives fonts without a
+   * weight axis (or with a narrow one) a slope. 0 turns it off.
+   */
+  outline: number;
   /** Snap animated weights to this step so the browser reuses font instances. */
   weightStep: number;
   /** Set false if you include `css` yourself. */

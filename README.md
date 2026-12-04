@@ -36,7 +36,9 @@ Without modules, `dist/relief-type.iife.min.js` puts everything on `window.Relie
 
 The element keeps its own font, size and colour. Any font with a `wght` axis works;
 [Roboto Flex](https://fonts.google.com/specimen/Roboto+Flex) has the widest range and
-the `GRAD` axis. By default the colours are mixed from the element's `color`: darker
+the `GRAD` axis. Set `summitWeight` and `baseWeight` inside the font's range: the
+browser clamps anything outside it. Fonts with a single weight get their slope from
+`outline` instead, for example `relief('h1', { summitWeight: 400, baseWeight: 400, outline: 0.09 })`. By default the colours are mixed from the element's `color`: darker
 at the base, lighter at the summit.
 
 ## API
@@ -97,6 +99,7 @@ Also exported: `defaults`, `profiles`, `easings` and `css` (the stylesheet).
 | `loop` | `false` | Rise and fall forever |
 | `autoplay` | `true` | Rise on load. `false` shows it risen |
 | `respectReducedMotion` | `true` | Skip the autoplay rise for viewers who ask for less motion |
+| `outline` | `0` | em of outline at the base, tapering to 0 at the summit. Gives fonts with one weight (or a narrow range) a slope |
 | `weightStep` | `5` | Snap animated weights to this step (see below) |
 | `injectCSS` | `true` | `false` if you add the exported `css` yourself, for example under a CSP |
 
@@ -111,6 +114,9 @@ Also exported: `defaults`, `profiles`, `easings` and `css` (the stylesheet).
   offset, scale and shadows are all `calc()` of it, so the rise is a CSS keyframe with
   a delay per layer. `play()` and `seek()` drive those animations through the Web
   Animations API.
+- **Outline.** For fonts without a weight axis, each layer gets a text stroke in its own
+  colour, thickest at the base. It grows evenly on both sides, so letters still don't
+  drift.
 - **No flicker.** Every distinct weight is a separate font instance the browser has to
   build. Animated weights snap to `weightStep` with `round()`, so a few hundred
   instances get reused instead of new ones every frame. The first rise waits for the

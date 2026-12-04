@@ -166,6 +166,7 @@ const RANGES = [
   ['summitWeight', 'Summit weight', 100, 1000, 10, v => v, 'relief'],
   ['baseWeight', 'Base weight', 100, 1000, 10, v => v, 'relief'],
   ['layers', 'Layers', 2, 60, 1, v => v, 'relief'],
+  ['outline', 'Outline', 0, .2, .005, v => v ? v.toFixed(3) + 'em' : 'off', 'relief'],
   ['lightAngle', 'Light from', 0, 359, 1, v => v + '°', 'light'],
   ['rim', 'Rim light', 0, .8, .01, v => Math.round(v * 100) + '%', 'light'],
   ['shadow', 'Cast shadow', 0, .8, .01, v => Math.round(v * 100) + '%', 'light'],
@@ -177,7 +178,8 @@ const RANGES = [
   ['letterStagger', 'Letter stagger', 0, .3, .005, v => v.toFixed(3) + 's', 'motion']
 ];
 const FIT = ['text', 'size', 'width', 'slotWeight', 'tracking', 'split'];
-// w: summit, base and slot weight to start from. Static fonts have no wght range.
+// w: summit, base and slot weight to start from. Static fonts have no wght range, so they
+// get their slope from the outline option instead.
 const FONTS = [
   {name: 'Roboto Flex', css: 'Roboto+Flex:opsz,wdth,wght,GRAD@8..144,25..151,100..1000,-200..150', wght: [100, 1000], w: [100, 880, 800], grad: true, wdth: true,
     note: 'Weight 100–1000, plus grade and width axes: the widest range here.'},
@@ -187,10 +189,12 @@ const FONTS = [
     note: 'Weight 100–900. A high-contrast serif: thick strokes grow much more than thin ones.'},
   {name: 'Recursive', css: 'Recursive:wght@300..1000', wght: [300, 1000], w: [300, 1000, 850],
     note: 'Weight 300–1000, so the summit can’t get thinner than 300.'},
-  {name: 'Bebas Neue', css: 'Bebas+Neue', w: [400, 700, 400],
-    note: 'Static, one weight only. Layers from 600 up get the browser’s faux bold, so the relief is one step plus lean and shading.'},
-  {name: 'Lobster', css: 'Lobster', w: [400, 700, 400],
-    note: 'Static script, one weight only. Same single faux-bold step as Bebas Neue.'}
+  {name: 'Sansita Swashed', css: 'Sansita+Swashed:wght@300..900', wght: [300, 900], w: [300, 900, 820],
+    note: 'Weight 300–900. A swash display like Lobster, but with a real weight axis, so it gets a smooth slope.'},
+  {name: 'Bebas Neue', css: 'Bebas+Neue', w: [400, 400, 400], outline: .09,
+    note: 'Static, one weight only. The slope comes from Outline, which thickens each layer’s outline instead of its weight.'},
+  {name: 'Lobster', css: 'Lobster', w: [400, 400, 400], outline: .09,
+    note: 'Static script, one weight only. The slope comes from Outline; set it to off to see the plain font.'}
 ];
 
 // page-only settings (size, paper) plus every library option
@@ -353,7 +357,7 @@ async function useFont(i) {
   fx.style.fontFamily = `'${f.name}', sans-serif`;
   weightRange(f);
   const [summitWeight, baseWeight, slotWeight] = f.w;
-  set({summitWeight, baseWeight, slotWeight, ...(!f.grad && {axis: 'wght'}), ...(!f.wdth && {width: 100})}, true);
+  set({summitWeight, baseWeight, slotWeight, outline: f.outline || 0, ...(!f.grad && {axis: 'wght'}), ...(!f.wdth && {width: 100})}, true);
   $('#fontnote').textContent = f.note;
 }
 

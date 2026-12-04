@@ -85,6 +85,15 @@ for (const build of builds) {
     check('colour stops change', getComputedStyle(a.querySelector('.rt-b')).color === want, getComputedStyle(a.querySelector('.rt-b')).color);
     r.set({ axis: 'GRAD' });
     check('grade axis', getComputedStyle(a.querySelector('.rt-b')).fontVariationSettings.includes('GRAD'));
+    r.set({ axis: 'wght', summitWeight: 400, baseWeight: 400, outline: 0.1 }).seek(1);
+    const fs = parseFloat(getComputedStyle(a).fontSize);
+    const stroke = l => parseFloat(getComputedStyle(l).webkitTextStrokeWidth);
+    const base = a.querySelector('.rt-b');
+    check('outline thickest at the base', Math.abs(stroke(base) - 0.1 * fs) < 0.5, stroke(base));
+    check('no outline at the summit', stroke(base.parentElement.lastElementChild) === 0, stroke(base.parentElement.lastElementChild));
+    check('no drift with outline', drift(a) < 0.75, drift(a).toFixed(2) + 'px');
+    r.set({ outline: 0, summitWeight: 100, baseWeight: 880 });
+    check('outline off removes the stroke', stroke(base) === 0, stroke(base));
     r.set({ axis: 'wght', duration: 0.2, letterStagger: 0.05 });
     await r.play();
     check('play resolves risen', !r.paused && r.progress === 1, r.progress);

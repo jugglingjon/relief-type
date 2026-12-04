@@ -56,6 +56,7 @@ export const defaults = Object.freeze({
   loop: false, // true: rise and fall forever
   autoplay: true,
   respectReducedMotion: true, // skip the autoplay rise when the viewer asks for less motion
+  outline: 0, // em of outline at the base, tapering to 0 at the summit: gives static fonts a slope
   weightStep: 5, // snap animated weights to this step so the browser reuses font instances
   injectCSS: true // false if you include `css` yourself
 });
@@ -85,6 +86,7 @@ export const css = `
 .rt-l.rt-b{text-shadow:calc(var(--rt-lx) * var(--rt-h) * -.05em) calc(var(--rt-ly) * var(--rt-h) * -.05em) calc(var(--rt-h) * .12em) rgb(0 0 0 / var(--rt-cast)),
   0 0 calc(var(--rt-h) * .02em) rgb(0 0 0 / calc(var(--rt-cast) * .7))}
 .rt-grade .rt-l{font-weight:var(--rt-top);font-variation-settings:"GRAD" calc(${G})}
+.rt-outline .rt-l{-webkit-text-stroke:calc(var(--rt-ol) * var(--rt-f) * var(--rt-h) * 1em) currentColor}
 @supports (width: round(1px, 1px)){
   .rt-l{font-weight:round(${W}, var(--rt-step))}
   .rt-grade .rt-l{font-variation-settings:"GRAD" round(${G}, var(--rt-step))}
@@ -322,9 +324,12 @@ class Relief {
       '--rt-cast': o.shadow,
       '--rt-lx': Math.sin(a).toFixed(3),
       '--rt-ly': (-Math.cos(a)).toFixed(3),
-      '--rt-rimw': grade
-        ? (0.03 * Math.abs(o.grade[1] - o.grade[0])) / 350
-        : (0.09 * Math.abs(o.baseWeight - o.summitWeight)) / 900 + 0.004,
+      // how far the rims spread: from the axis, plus half the outline (the half outside the glyph)
+      '--rt-rimw':
+        (grade
+          ? (0.03 * Math.abs(o.grade[1] - o.grade[0])) / 350
+          : (0.09 * Math.abs(o.baseWeight - o.summitWeight)) / 900 + 0.004) + Math.max(0, o.outline) / 2,
+      '--rt-ol': Math.max(0, o.outline),
       '--rt-g0': o.grade[0],
       '--rt-g1': o.grade[1],
       '--rt-step': o.weightStep > 0 ? o.weightStep : 0.01,
@@ -337,6 +342,7 @@ class Relief {
     const st = this._fx.style;
     for (const k in v) v[k] == null ? st.removeProperty(k) : st.setProperty(k, v[k]);
     this._fx.classList.toggle('rt-grade', grade);
+    this._fx.classList.toggle('rt-outline', o.outline > 0);
   }
 }
 
