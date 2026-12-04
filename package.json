@@ -1,0 +1,50 @@
+{
+  "name": "relief-type",
+  "version": "0.1.0",
+  "description": "Stack a variable font's weights so text rises off the page, with letters that never drift.",
+  "type": "module",
+  "main": "./dist/relief-type.js",
+  "module": "./dist/relief-type.js",
+  "types": "./dist/relief-type.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/relief-type.d.ts",
+      "default": "./dist/relief-type.js"
+    },
+    "./min": "./dist/relief-type.min.js",
+    "./package.json": "./package.json"
+  },
+  "unpkg": "./dist/relief-type.iife.min.js",
+  "jsdelivr": "./dist/relief-type.iife.min.js",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node test/smoke.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": [
+    "variable-font",
+    "typography",
+    "text-effect",
+    "3d-text",
+    "font-weight",
+    "roboto-flex",
+    "css-animation"
+  ],
+  "author": "jugglingjon",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jugglingjon/relief-type.git"
+  },
+  "homepage": "https://jugglingjon.github.io/relief-type/",
+  "bugs": "https://github.com/jugglingjon/relief-type/issues",
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0"
+  }
+}

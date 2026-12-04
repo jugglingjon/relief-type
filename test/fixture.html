@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>relief-type test</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght,GRAD@8..144,25..151,100..1000,-200..150&display=swap">
+<style>
+body{font-family:'Roboto Flex',sans-serif;margin:20px}
+h1{font-size:120px;line-height:1.2;margin:0 0 20px}
+</style>
+</head>
+<body>
+<h1 id="a">Relief</h1>
+<h1 id="b" data-relief='{"split":"word","layers":6,"autoplay":false}'>Two words</h1>
+<p id="c">Original <em>markup</em></p>
+<script type="module">
+// ?build=src (default), esm (dist module) or iife (dist script tag)
+const build = new URLSearchParams(location.search).get('build') || 'src';
+if (build === 'iife') {
+  const s = document.createElement('script');
+  s.src = '/dist/relief-type.iife.min.js';
+  s.onload = () => { window.RT = window.ReliefType; window.loaded = true; };
+  document.head.append(s);
+} else {
+  window.RT = await import(build === 'esm' ? '/dist/relief-type.js' : '/src/relief-type.js');
+  window.loaded = true;
+}
+</script>
+</body>
+</html>
